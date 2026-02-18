@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>HỆ THỐNG QUẢN LÝ CHERRY KIM AN</title>
+
+
+<style>
+
+body{
+font-family:"Segoe UI",Arial;
+background:linear-gradient(135deg,#ff2e8a,#ff7ac6);
+margin:0;
+color:white;
+}
+
+/* LOGIN */
+.login{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+.box{
+background:white;
+color:black;
+padding:50px 40px;
+border-radius:20px;
+box-shadow:0 25px 60px rgba(0,0,0,0.4);
+text-align:center;
+width:380px;
+animation:fadeIn 1s ease;
+}
+
+/* TITLE LOGIN */
+.box h2{
+font-size:30px;
+font-weight:900;
+letter-spacing:3px;
+background:linear-gradient(90deg,#ff2e8a,#ff77c7,#fff);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+text-shadow:0 0 25px rgba(255,0,150,0.6);
+margin-bottom:25px;
+}
+
+/* INPUT */
+input{
+padding:14px;
+margin:12px 0;
+width:100%;
+border-radius:10px;
+border:1px solid #eee;
+font-size:16px;
+box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* BUTTON */
+button{
+padding:14px;
+width:100%;
+background:linear-gradient(90deg,#ff2e8a,#ff77c7);
+border:none;
+color:white;
+border-radius:10px;
+cursor:pointer;
+font-weight:bold;
+font-size:16px;
+transition:0.3s;
+box-shadow:0 10px 25px rgba(255,0,150,0.5);
+}
+
+button:hover{
+transform:translateY(-2px);
+box-shadow:0 15px 35px rgba(255,0,150,0.8);
+}
+
+/* DASHBOARD */
+.dashboard{
+display:none;
+padding:40px;
+}
+
+/* TITLE DASHBOARD */
+.dashboard h1{
+font-size:40px;
+font-weight:900;
+letter-spacing:4px;
+text-align:center;
+margin-bottom:30px;
+background:linear-gradient(90deg,#fff,#ffd6ef,#ff2e8a);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+text-shadow:0 0 30px rgba(255,255,255,0.8);
+}
+
+/* TABLE */
+table{
+width:100%;
+background:white;
+color:black;
+border-collapse:collapse;
+border-radius:15px;
+overflow:hidden;
+box-shadow:0 20px 50px rgba(0,0,0,0.4);
+}
+
+th{
+background:linear-gradient(90deg,#ff2e8a,#ff77c7);
+color:white;
+font-size:15px;
+padding:14px;
+}
+
+td{
+padding:14px;
+border-bottom:1px solid #eee;
+font-size:14px;
+}
+
+tr:hover{
+background:#fff2f8;
+}
+
+/* BUTTON ACTION */
+.delete{
+background:#ff3b3b;
+border:none;
+padding:6px 12px;
+border-radius:6px;
+color:white;
+cursor:pointer;
+}
+
+.arrived{
+background:#1dbf73;
+border:none;
+padding:6px 12px;
+border-radius:6px;
+color:white;
+cursor:pointer;
+}
+
+.status-ok{
+color:#1dbf73;
+font-weight:bold;
+}
+
+.status-wait{
+color:#ff9800;
+font-weight:bold;
+}
+
+/* ANIMATION */
+@keyframes fadeIn{
+from{opacity:0; transform:translateY(20px);}
+to{opacity:1; transform:translateY(0);}
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="login" id="login">
+<div class="box">
+<h2 style="
+font-size:26px;
+font-weight:bold;
+color:#ff2e8a;
+letter-spacing:2px;
+text-shadow:0 0 10px rgba(255,0,150,0.6);
+">
+💎 HỆ THỐNG QUẢN LÝ<br>CHERRY KIM AN 💎
+</h2>
+
+<input id="user" placeholder="Username"><br>
+<input id="pass" type="password" placeholder="Password"><br>
+<button onclick="login()">Đăng nhập</button>
+</div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dashboard" id="dash">
+<h1 style="
+font-size:32px;
+font-weight:bold;
+letter-spacing:3px;
+text-shadow:0 0 15px rgba(255,255,255,0.7);
+">
+💎 HỆ THỐNG QUẢN LÝ CHERRY KIM AN 💎
+</h1>
+<!-- BỘ LỌC + DOANH THU -->
+<div style="text-align:center;margin-bottom:20px;">
+
+<input type="date" id="filterDate" onchange="load()" 
+style="padding:10px;border-radius:8px;border:none;">
+
+<div style="margin-top:15px;font-weight:bold;font-size:18px;">
+Doanh thu ngày: <span id="dayTotal">0</span> đ |
+Tuần: <span id="weekTotal">0</span> đ |
+Tháng: <span id="monthTotal">0</span> đ
+</div>
+
+</div>
+
+<table>
+<thead>
+<tr>
+<th>Tên</th>
+<th>SĐT</th>
+<th>Ngày</th>
+<th>Giờ</th>
+<th>Dịch vụ</th>
+<th>Tổng</th>
+<th>Trạng thái</th>
+<th>Hành động</th>
+</tr>
+</thead>
+
+<tbody id="data"></tbody>
+</table>
+</div>
+
+<script>
+/* TỰ ĐĂNG NHẬP KHI MỞ TRANG */
+if(localStorage.getItem("adminLogin")==="true"){
+window.onload = function(){
+document.getElementById("login").style.display="none";
+document.getElementById("dash").style.display="block";
+load();
+}
+}
+
+function login(){
+let u=document.getElementById("user").value;
+let p=document.getElementById("pass").value;
+
+if(u==="admin" && p==="123456"){
+
+/* LƯU TRẠNG THÁI ĐĂNG NHẬP */
+localStorage.setItem("adminLogin","true");
+
+document.getElementById("login").style.display="none";
+document.getElementById("dash").style.display="block";
+load();
+
+}else{
+alert("Sai tài khoản!");
+}
+}
+
+
+function load(){
+let list=JSON.parse(localStorage.getItem("bookings")||"[]");
+let html="";
+
+list.forEach((b,i)=>{
+
+let dv=b.services.map(s=>s.name).join(", ");
+let status=b.arrived 
+? "<span class='status-ok'>✅ Đã đến</span>"
+: "<span class='status-wait'>⏳ Chưa đến</span>";
+
+html+=`
+<tr>
+<td>${b.name}</td>
+<td>${b.phone}</td>
+<td>${b.date}</td>
+<td>${b.time}</td>
+<td>${dv}</td>
+<td>${b.total.toLocaleString()}đ</td>
+<td>${status}</td>
+<td>
+${!b.arrived ? `<button class="arrived" onclick="confirmArrived(${i})">✔ Xác nhận</button>` : ""}
+<button class="delete" onclick="del(${i})">Xóa</button>
+</td>
+</tr>
+`;
+});
+
+document.getElementById("data").innerHTML=html;
+/* ===== TÍNH DOANH THU ===== */
+
+let dayTotal=0, weekTotal=0, monthTotal=0;
+let today=new Date();
+
+list.forEach(b=>{
+let d=new Date(b.date);
+let diff=(today-d)/(1000*60*60*24);
+
+monthTotal+=b.total;
+
+if(diff<=7) weekTotal+=b.total;
+
+if(d.toDateString()===today.toDateString())
+dayTotal+=b.total;
+});
+
+document.getElementById("dayTotal").innerText=dayTotal.toLocaleString();
+document.getElementById("weekTotal").innerText=weekTotal.toLocaleString();
+document.getElementById("monthTotal").innerText=monthTotal.toLocaleString();
+
+}
+
+function confirmArrived(i){
+let list=JSON.parse(localStorage.getItem("bookings"));
+list[i].arrived=true;
+localStorage.setItem("bookings",JSON.stringify(list));
+load();
+}
+
+function del(i){
+if(!confirm("Xóa lịch này?")) return;
+let list=JSON.parse(localStorage.getItem("bookings"));
+list.splice(i,1);
+localStorage.setItem("bookings",JSON.stringify(list));
+load();
+}
+// Tự động cập nhật lịch realtime
+setInterval(() => {
+    load();
+}, 2000);
+
+</script>
+
+</body>
+</html>
